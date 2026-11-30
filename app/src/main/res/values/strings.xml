@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FreeLLMAPI</string>
+    <string name="channel_name">Local API server</string>
+    <string name="status_running">● API running</string>
+    <string name="status_stopped">○ Stopped</string>
+    <string name="status_preparing">Preparing first run… %1$s</string>
+    <string name="status_starting">Starting server…</string>
+    <string name="status_stopping">Stopping…</string>
+    <string name="status_error">Error: %1$s</string>
+    <string name="notif_running">Listening on %1$s</string>
+    <string name="version_line">FreeLLMAPI %1$s · app %2$s</string>
+    <string name="api_base_url">OpenAI-compatible base URL for apps on this phone</string>
+    <string name="lan_url">From other devices on your Wi-Fi: %1$s</string>
+    <string name="setup_code">First-run setup code (only needed from another device): %1$s</string>
+    <string name="start">Start</string>
+    <string name="stop">Stop</string>
+    <string name="open_dashboard">Dashboard</string>
+    <string name="copy_url">Copy URL</string>
+    <string name="copied">Copied %1$s</string>
+    <string name="battery">Battery</string>
+    <string name="battery_ok">Battery optimization is already off for this app</string>
+    <string name="port">Port</string>
+    <string name="lan_access">Allow access from the local network</string>
+    <string name="start_on_boot">Start when the phone boots</string>
+    <string name="restart_needed">Stop and start the server to apply this</string>
+    <string name="log">Server log</string>
+</resources>

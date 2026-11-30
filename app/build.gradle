@@ -1,0 +1,92 @@
+plugins {
+    id "com.android.application"
+}
+
+// Release builds pass these in from CI: -PappVersionName=0.16.55-android.1 -PappVersionCode=42
+def appVersionName = project.findProperty("appVersionName") ?: "dev"
+def appVersionCode = (project.findProperty("appVersionCode") ?: "1") as Integer
+
+// ABIs to package. Each one needs `scripts/fetch_termux_node.py --abi <abi>` first.
+def abis = (project.findProperty("abis") ?: "arm64-v8a,armeabi-v7a,x86_64").split(",").collect { it.trim() }
+
+android {
+    namespace "io.github.josebamuro.freellmapi"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "io.github.josebamuro.freellmapi"
+        minSdk 24
+        targetSdk 35
+        versionCode appVersionCode
+        versionName appVersionName
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    signingConfigs {
+        release {
+            def ks = System.getenv("SIGNING_KEYSTORE_PATH")
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv("SIGNING_STORE_PASSWORD")
+                keyAlias System.getenv("SIGNING_KEY_ALIAS")
+                keyPassword System.getenv("SIGNING_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // Without signing secrets (forks, PRs) fall back to the debug key so the APK still installs.
+            signingConfig System.getenv("SIGNING_KEYSTORE_PATH") ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    splits {
+        abi {
+            enable true
+            reset()
+            include(*abis)
+            universalApk false
+        }
+    }
+
+    packaging {
+        jniLibs {
+            // Store real files on disk: the node executable is exec'd from nativeLibraryDir.
+            useLegacyPackaging true
+            // Termux binaries are already stripped; never let AGP touch them.
+            keepDebugSymbols += ["**/*.so"]
+        }
+    }
+
+    androidResources {
+        // server.zip is already compressed.
+        noCompress += ["zip"]
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+// Give each ABI split its own versionCode so they can coexist on a release page.
+def abiCodes = ["armeabi-v7a": 1, "arm64-v8a": 2, "x86": 3, "x86_64": 4]
+android.applicationVariants.configureEach { variant ->
+    variant.outputs.each { output ->
+        def abi = output.getFilter(com.android.build.OutputFile.ABI)
+        if (abi != null) {
+            output.versionCodeOverride = variant.versionCode * 10 + abiCodes.get(abi, 0)
+            output.outputFileName = "FreeLLMAPI-${variant.versionName}-${abi}.apk"
+        }
+    }
+}
