@@ -30,11 +30,7 @@ El panel se abre en `http://127.0.0.1:3001/` desde el navegador del móvil (bot�
 
 ## Compilar
 
-Todo se compila en GitHub Actions ([`.github/workflows/build.yml`](.github/workflows/build.yml)): cada push genera los APK como artefacto y los prueba en un emulador Android (instala, arranca, comprueba `/v1/models` y el panel). Un tag `v*` publica además la Release:
-
-```bash
-git tag v0.16.55-android.1 && git push origin v0.16.55-android.1
-```
+Todo se compila en GitHub Actions ([`.github/workflows/build.yml`](.github/workflows/build.yml)): cada push genera los APK como artefacto y los prueba en un emulador Android (instala, arranca, comprueba `/v1/models` y el panel). Cada push a `main` con una versión nueva en [`VERSION`](VERSION) publica la Release `v<VERSION>` con los APK (también vale empujar un tag `v*`).
 
 En local (Linux con Android SDK, Node 22 y Python 3.12):
 
@@ -47,7 +43,7 @@ done
 ./gradlew assembleRelease
 ```
 
-Para actualizar FreeLLMAPI, cambia el tag en `UPSTREAM_REF` y crea un nuevo tag de release.
+Para actualizar FreeLLMAPI, cambia el tag en `UPSTREAM_REF`, sube `VERSION` (por ejemplo `0.16.60-android.1`) y fusiona en `main`.
 
 ### Firma
 

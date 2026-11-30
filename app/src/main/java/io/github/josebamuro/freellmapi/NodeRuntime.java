@@ -180,6 +180,8 @@ final class NodeRuntime {
         env.put("FREEAPI_ENV_PATH", new File(dataDir(), ".env").getAbsolutePath());
         env.put("ENCRYPTION_KEY", encryptionKey);
         env.put("FREELLMAPI_INSTALL_METHOD", "android-apk");
+        // files/data is app-private; let the server tighten its permissions.
+        env.put("FREEAPI_DB_DIR_HARDENING", "1");
         env.put("FREEAPI_VERSION", bundledServerVersion());
         return env;
     }

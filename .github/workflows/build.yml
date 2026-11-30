@@ -51,6 +51,8 @@ jobs:
           upstream=$(head -1 app/src/main/assets/server.version)
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             name="${GITHUB_REF_NAME#v}"
+          elif [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            name="$(tr -d '[:space:]' < VERSION)"
           else
             name="${upstream}-android.dev${GITHUB_RUN_NUMBER}"
           fi
@@ -116,8 +118,10 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: bash scripts/smoke_test.sh dist/*x86_64.apk
 
+  # Publishes a release when a v* tag is pushed, or when main is pushed with a
+  # VERSION that has no release yet (bump VERSION to publish a new one).
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main')
     needs: [build, smoke-test]
     runs-on: ubuntu-latest
     steps:
@@ -131,7 +135,14 @@ jobs:
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/*.apk dist/SHA256SUMS.txt \
-            --title "FreeLLMAPI para Android ${{ needs.build.outputs.version }}" \
+          tag="v$VERSION"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists; bump VERSION to publish a new one."
+            exit 0
+          fi
+          gh release create "$tag" dist/*.apk dist/SHA256SUMS.txt \
+            --target "$GITHUB_SHA" \
+            --title "FreeLLMAPI para Android $VERSION" \
             --notes-file RELEASE_NOTES.md
