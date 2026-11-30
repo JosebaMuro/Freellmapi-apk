@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_name">Servidor API local</string>
+    <string name="status_running">● API en marcha</string>
+    <string name="status_stopped">○ Detenido</string>
+    <string name="status_preparing">Preparando el primer arranque… %1$s</string>
+    <string name="status_starting">Arrancando el servidor…</string>
+    <string name="status_stopping">Deteniendo…</string>
+    <string name="status_error">Error: %1$s</string>
+    <string name="notif_running">Escuchando en %1$s</string>
+    <string name="version_line">FreeLLMAPI %1$s · app %2$s</string>
+    <string name="api_base_url">URL base compatible con OpenAI para las apps de este móvil</string>
+    <string name="lan_url">Desde otros dispositivos de tu Wi-Fi: %1$s</string>
+    <string name="setup_code">Código de configuración inicial (solo desde otro dispositivo): %1$s</string>
+    <string name="start">Iniciar</string>
+    <string name="stop">Detener</string>
+    <string name="open_dashboard">Panel</string>
+    <string name="copy_url">Copiar URL</string>
+    <string name="copied">Copiado %1$s</string>
+    <string name="battery">Batería</string>
+    <string name="battery_ok">La optimización de batería ya está desactivada para esta app</string>
+    <string name="port">Puerto</string>
+    <string name="lan_access">Permitir acceso desde la red local</string>
+    <string name="start_on_boot">Arrancar al encender el móvil</string>
+    <string name="restart_needed">Detén e inicia el servidor para aplicarlo</string>
+    <string name="log">Registro del servidor</string>
+</resources>
