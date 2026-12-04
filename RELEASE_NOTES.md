@@ -1,6 +1,6 @@
-FreeLLMAPI ejecutándose como API local en Android, sin Termux ni root.
+FreeLLMAPI ejecutándose como API local en Android (sin Termux ni root), Windows y Linux.
 
-**Qué APK descargar**
+**Android: qué APK descargar**
 - `arm64-v8a`: casi todos los móviles actuales (recomendado).
 - `armeabi-v7a`: móviles antiguos de 32 bits.
 - `x86_64`: emuladores y Chromebooks.
@@ -12,5 +12,12 @@ FreeLLMAPI ejecutándose como API local en Android, sin Termux ni root.
 4. Usa `http://127.0.0.1:3001/v1` como base URL compatible con OpenAI desde cualquier app del móvil, con la clave unificada del panel (página Keys).
 
 Recomendado: pulsa **Batería** y desactiva la optimización para que Android no detenga el servidor con la pantalla apagada.
+
+**Windows y Linux (portable, sin instalador)**
+- `FreeLLMAPI-…-windows.N-x64.zip`: descomprime y abre `FreeLLMAPI.cmd`. Deja la ventana abierta mientras lo uses.
+- `FreeLLMAPI-…-linux.N-x64.tar.gz` / `…-linux.N-arm64.tar.gz` (Raspberry Pi 64 bits): descomprime y ejecuta `./freellmapi`.
+- Panel en `http://127.0.0.1:3001/` y API en `http://127.0.0.1:3001/v1`, igual que en Android.
+- Tus datos quedan en `%LOCALAPPDATA%\FreeLLMAPI` (Windows) o `~/.local/share/freellmapi` (Linux): para actualizar, descomprime la versión nueva.
+- Windows puede avisar con SmartScreen porque no está firmado: "Más información" → "Ejecutar de todas formas".
 
 Comprueba la descarga con `SHA256SUMS.txt`.

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Starts FreeLLMAPI. The API answers on http://127.0.0.1:3001/v1 and the
+# dashboard on http://127.0.0.1:3001/ until you stop it with Ctrl+C.
+DIR="$(cd "$(dirname "$0")" && pwd)"
+exec "$DIR/node/bin/node" --no-warnings=ExperimentalWarning "$DIR/launcher.mjs" "$@"
