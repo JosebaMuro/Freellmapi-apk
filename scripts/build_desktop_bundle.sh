@@ -4,7 +4,7 @@
 #
 #   scripts/build_desktop_bundle.sh <name> [version]
 #
-# <name> goes in the file name (windows-x64, linux-x64, linux-arm64) and must
+# <name> is <platform>-<cpu> (windows-x64, linux-x64, linux-arm64) and must
 # match the OS and CPU running the script, because the native modules
 # (better-sqlite3, sharp) and Node.js itself are taken from this machine.
 # Windows runs it under Git Bash. [version] defaults to the contents of VERSION.
@@ -14,7 +14,16 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 NAME="$1"
 VERSION="${2:-$(tr -d '[:space:]' < "$ROOT/VERSION")}"
 STAGE="$ROOT/build/server-stage"
-PKG="FreeLLMAPI-$VERSION-$NAME"
+# Releases are versioned like 0.16.55-android.2; the desktop files carry their
+# own platform instead: FreeLLMAPI-0.16.55-windows.2-x64.zip,
+# FreeLLMAPI-0.16.55-linux.2-arm64.tar.gz.
+PLATFORM="${NAME%%-*}"
+ARCH="${NAME#*-}"
+if [[ "$VERSION" == *-android* ]]; then
+  PKG="FreeLLMAPI-${VERSION/-android/-$PLATFORM}-$ARCH"
+else
+  PKG="FreeLLMAPI-$VERSION-$NAME"
+fi
 OUT="$ROOT/build/desktop/$PKG"
 
 BUNDLE_TARGET=desktop "$ROOT/scripts/build_server_bundle.sh"
