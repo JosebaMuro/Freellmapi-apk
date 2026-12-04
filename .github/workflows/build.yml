@@ -1,4 +1,4 @@
-name: Build APK
+name: Build
 
 on:
   push:
@@ -15,11 +15,32 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      name: ${{ steps.version.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version
+        id: version
+        run: |
+          upstream=$(tr -d '[:space:]' < UPSTREAM_REF)
+          upstream="${upstream#v}"
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            name="${GITHUB_REF_NAME#v}"
+          elif [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            name="$(tr -d '[:space:]' < VERSION)"
+          else
+            name="${upstream}-android.dev${GITHUB_RUN_NUMBER}"
+          fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "Building $name (FreeLLMAPI $upstream)"
+
   build:
+    needs: version
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    outputs:
-      version: ${{ steps.version.outputs.name }}
     steps:
       - uses: actions/checkout@v4
 
@@ -45,20 +66,6 @@ jobs:
               --map-out "app/src/main/assets/nodelibs/$abi.txt"
           done
 
-      - name: Version
-        id: version
-        run: |
-          upstream=$(head -1 app/src/main/assets/server.version)
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            name="${GITHUB_REF_NAME#v}"
-          elif [[ "$GITHUB_REF" == refs/heads/main ]]; then
-            name="$(tr -d '[:space:]' < VERSION)"
-          else
-            name="${upstream}-android.dev${GITHUB_RUN_NUMBER}"
-          fi
-          echo "name=$name" >> "$GITHUB_OUTPUT"
-          echo "Building $name (FreeLLMAPI $upstream)"
-
       - name: Signing key
         env:
           KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
@@ -77,7 +84,7 @@ jobs:
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: |
           ./gradlew --no-daemon assembleRelease \
-            -PappVersionName="${{ steps.version.outputs.name }}" \
+            -PappVersionName="${{ needs.version.outputs.name }}" \
             -PappVersionCode="${GITHUB_RUN_NUMBER}"
           mkdir -p dist
           cp app/build/outputs/apk/release/*.apk dist/
@@ -118,31 +125,71 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: bash scripts/smoke_test.sh dist/*x86_64.apk
 
+  # Portable Windows and Linux builds: Node.js + server + dashboard + launcher,
+  # built and tested natively on each OS/CPU (the native modules come from it).
+  desktop:
+    needs: version
+    name: desktop (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows-x64
+            os: windows-latest
+          - name: linux-x64
+            os: ubuntu-24.04
+          - name: linux-arm64
+            os: ubuntu-24.04-arm
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build portable bundle
+        run: scripts/build_desktop_bundle.sh "${{ matrix.name }}" "${{ needs.version.outputs.name }}"
+
+      - name: Smoke test
+        run: scripts/smoke_test_desktop.sh dist/FreeLLMAPI-*
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.name }}
+          path: dist/
+          if-no-files-found: error
+
   # Publishes a release when a v* tag is pushed, or when main is pushed with a
   # VERSION that has no release yet (bump VERSION to publish a new one).
   release:
     if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main')
-    needs: [build, smoke-test]
+    needs: [version, build, smoke-test, desktop]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/download-artifact@v4
         with:
-          name: apks
           path: dist
+          merge-multiple: true
 
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.build.outputs.version }}
+          VERSION: ${{ needs.version.outputs.name }}
         run: |
           tag="v$VERSION"
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "Release $tag already exists; bump VERSION to publish a new one."
             exit 0
           fi
-          gh release create "$tag" dist/*.apk dist/SHA256SUMS.txt \
+          (cd dist && rm -f SHA256SUMS.txt && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          gh release create "$tag" dist/* \
             --target "$GITHUB_SHA" \
-            --title "FreeLLMAPI para Android $VERSION" \
+            --title "FreeLLMAPI $VERSION (Android, Windows, Linux)" \
             --notes-file RELEASE_NOTES.md

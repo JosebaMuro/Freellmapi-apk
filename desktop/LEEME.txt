@@ -1,0 +1,27 @@
+FreeLLMAPI portable (Windows / Linux)
+=====================================
+
+Ejecuta FreeLLMAPI en tu ordenador como API local compatible con OpenAI.
+No hace falta instalar nada: Node.js ya va incluido.
+
+Arrancar
+  Windows: doble clic en FreeLLMAPI.cmd (deja la ventana abierta).
+  Linux:   ./freellmapi en una terminal (Ctrl+C para parar).
+
+Despues
+  Panel:    http://127.0.0.1:3001/  (crea tu cuenta y anade las claves de los proveedores)
+  API:      http://127.0.0.1:3001/v1  con la clave unificada del panel (pagina Keys)
+
+Datos (base de datos y fichero .env con la clave de cifrado)
+  Windows: %LOCALAPPDATA%\FreeLLMAPI
+  Linux:   ~/.local/share/freellmapi
+  Se guardan fuera de esta carpeta: para actualizar, descomprime la version
+  nueva y usala; tus datos siguen ahi. Guarda una copia del .env: sin su
+  ENCRYPTION_KEY no se pueden leer las claves guardadas.
+
+Ajustes en ese .env (o como variables de entorno)
+  PORT=3001          puerto
+  HOST=0.0.0.0       abre la API a la red local (solo en redes de confianza)
+  FREELLMAPI_DATA_DIR (variable de entorno) cambia la carpeta de datos.
+
+Licencias: FreeLLMAPI es MIT (c) Tashfeen Ahmed (LICENSE). Node.js en node/LICENSE.

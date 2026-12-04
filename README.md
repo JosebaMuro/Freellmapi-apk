@@ -1,8 +1,10 @@
-# FreeLLMAPI para Android
+# FreeLLMAPI para Android, Windows y Linux
 
 APK que ejecuta [FreeLLMAPI](https://github.com/tashfeenahmed/freellmapi) dentro del móvil y lo expone como **API local compatible con OpenAI** en `http://127.0.0.1:3001/v1`, para que cualquier app del teléfono (clientes de chat, agentes, Tasker, scripts…) pueda usarlo. No necesita Termux ni root.
 
 **Descargas:** [Releases](../../releases/latest) · `arm64-v8a` para casi cualquier móvil actual, `armeabi-v7a` para móviles de 32 bits, `x86_64` para emuladores y Chromebooks.
+
+**Windows y Linux:** cada Release incluye también una versión portable del mismo servidor, sin instalador y con Node.js incluido: `windows-x64.zip`, `linux-x64.tar.gz` y `linux-arm64.tar.gz` (Raspberry Pi 4/5 con sistema de 64 bits, servidores ARM). Descomprime y ejecuta `FreeLLMAPI.cmd` (Windows) o `./freellmapi` (Linux); la API queda en `http://127.0.0.1:3001/v1` y el panel en `http://127.0.0.1:3001/`. Los datos y la clave de cifrado (`.env`) se guardan en `%LOCALAPPDATA%\FreeLLMAPI` o `~/.local/share/freellmapi`, fuera de la carpeta del programa, así que para actualizar basta con descomprimir la versión nueva. Ahí mismo puedes poner `PORT=` o `HOST=0.0.0.0` (abre la API a la red local). Detalles en [`desktop/LEEME.txt`](desktop/LEEME.txt). Si prefieres una app con icono en la barra de tareas e instalador, FreeLLMAPI publica la suya oficial en su [repositorio](https://github.com/tashfeenahmed/freellmapi/releases).
 
 ## Cómo funciona
 
@@ -30,7 +32,7 @@ El panel se abre en `http://127.0.0.1:3001/` desde el navegador del móvil (bot�
 
 ## Compilar
 
-Todo se compila en GitHub Actions ([`.github/workflows/build.yml`](.github/workflows/build.yml)): cada push genera los APK como artefacto y los prueba en un emulador Android (instala, arranca, comprueba `/v1/models` y el panel). Cada push a `main` con una versión nueva en [`VERSION`](VERSION) publica la Release `v<VERSION>` con los APK (también vale empujar un tag `v*`).
+Todo se compila en GitHub Actions ([`.github/workflows/build.yml`](.github/workflows/build.yml)): cada push genera los APK como artefacto y los prueba en un emulador Android (instala, arranca, comprueba `/v1/models` y el panel). Las versiones de Windows y Linux se compilan cada una en su sistema (Windows x64, Linux x64 y Linux ARM64), porque los módulos nativos (`better-sqlite3`, `sharp`) y Node.js se toman de esa máquina, y pasan la misma prueba ([`scripts/smoke_test_desktop.sh`](scripts/smoke_test_desktop.sh)). Cada push a `main` con una versión nueva en [`VERSION`](VERSION) publica la Release `v<VERSION>` con los APK (también vale empujar un tag `v*`).
 
 En local (Linux con Android SDK, Node 22 y Python 3.12):
 
@@ -41,6 +43,9 @@ for abi in arm64-v8a armeabi-v7a x86_64; do
     --jnilibs app/src/main/jniLibs --map-out app/src/main/assets/nodelibs/$abi.txt
 done
 ./gradlew assembleRelease
+
+# Versión portable para el sistema en el que lo ejecutas (Linux o Git Bash en Windows):
+scripts/build_desktop_bundle.sh linux-x64          # o windows-x64, linux-arm64
 ```
 
 Para actualizar FreeLLMAPI, cambia el tag en `UPSTREAM_REF`, sube `VERSION` (por ejemplo `0.16.60-android.1`) y fusiona en `main`.
