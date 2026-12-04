@@ -4,7 +4,17 @@ APK que ejecuta [FreeLLMAPI](https://github.com/tashfeenahmed/freellmapi) dentro
 
 **Descargas:** [Releases](../../releases/latest) · `arm64-v8a` para casi cualquier móvil actual, `armeabi-v7a` para móviles de 32 bits, `x86_64` para emuladores y Chromebooks.
 
-**Windows y Linux:** cada Release incluye también una versión portable del mismo servidor, sin instalador y con Node.js incluido: `FreeLLMAPI-<versión>-windows.N-x64.zip`, `…-linux.N-x64.tar.gz` y `…-linux.N-arm64.tar.gz` (este último para Raspberry Pi 4/5 con sistema de 64 bits y servidores ARM). Cada archivo lleva el nombre de su plataforma, igual que los APK llevan `android.N`. Descomprime y ejecuta `FreeLLMAPI.cmd` (Windows) o `./freellmapi` (Linux); la API queda en `http://127.0.0.1:3001/v1` y el panel en `http://127.0.0.1:3001/`. Los datos y la clave de cifrado (`.env`) se guardan en `%LOCALAPPDATA%\FreeLLMAPI` o `~/.local/share/freellmapi`, fuera de la carpeta del programa, así que para actualizar basta con descomprimir la versión nueva. Ahí mismo puedes poner `PORT=` o `HOST=0.0.0.0` (abre la API a la red local). Detalles en [`desktop/LEEME.txt`](desktop/LEEME.txt). Si prefieres una app con icono en la barra de tareas e instalador, FreeLLMAPI publica la suya oficial en su [repositorio](https://github.com/tashfeenahmed/freellmapi/releases).
+**Instaladores de escritorio:** cada Release trae
+
+| Archivo | Para | Cómo |
+| --- | --- | --- |
+| `FreeLLMAPI-<versión>-windows.N-x64.msi` | Windows 10/11 x64 | Doble clic para instalar en `Archivos de programa`; arranca desde **Inicio → FreeLLMAPI** y deja la ventana abierta. Se desinstala desde Configuración → Aplicaciones. |
+| `…-linux.N-x64.AppImage` / `…-linux.N-arm64.AppImage` | Cualquier Linux de 64 bits | `chmod +x` y ejecútalo (desde un terminal, o con doble clic: abre el panel en el navegador). No instala nada. |
+| `…-linux.N-x64.run` / `…-linux.N-arm64.run` | Cualquier Linux de 64 bits | `sh FreeLLMAPI-….run` instala en `~/.local/opt/freellmapi` con el comando `freellmapi` y un acceso en el menú (con `sudo`, en `/opt` para todos). Desinstalar: `~/.local/opt/freellmapi/uninstall.sh`. |
+
+Las tres opciones guardan los datos en el mismo sitio que la versión portable, así que puedes pasar de una a otra sin perder nada.
+
+**Windows y Linux portable:** cada Release incluye también una versión portable del mismo servidor, sin instalador y con Node.js incluido: `FreeLLMAPI-<versión>-windows.N-x64.zip`, `…-linux.N-x64.tar.gz` y `…-linux.N-arm64.tar.gz` (este último para Raspberry Pi 4/5 con sistema de 64 bits y servidores ARM). Cada archivo lleva el nombre de su plataforma, igual que los APK llevan `android.N`. Descomprime y ejecuta `FreeLLMAPI.cmd` (Windows) o `./freellmapi` (Linux); la API queda en `http://127.0.0.1:3001/v1` y el panel en `http://127.0.0.1:3001/`. Los datos y la clave de cifrado (`.env`) se guardan en `%LOCALAPPDATA%\FreeLLMAPI` o `~/.local/share/freellmapi`, fuera de la carpeta del programa, así que para actualizar basta con descomprimir la versión nueva. Ahí mismo puedes poner `PORT=` o `HOST=0.0.0.0` (abre la API a la red local). Detalles en [`desktop/LEEME.txt`](desktop/LEEME.txt). Si prefieres una app con icono en la barra de tareas e instalador, FreeLLMAPI publica la suya oficial en su [repositorio](https://github.com/tashfeenahmed/freellmapi/releases).
 
 ## Cómo funciona
 
@@ -32,7 +42,7 @@ El panel se abre en `http://127.0.0.1:3001/` desde el navegador del móvil (bot�
 
 ## Compilar
 
-Todo se compila en GitHub Actions ([`.github/workflows/build.yml`](.github/workflows/build.yml)): cada push genera los APK como artefacto y los prueba en un emulador Android (instala, arranca, comprueba `/v1/models` y el panel). Las versiones de Windows y Linux se compilan cada una en su sistema (Windows x64, Linux x64 y Linux ARM64), porque los módulos nativos (`better-sqlite3`, `sharp`) y Node.js se toman de esa máquina, y pasan la misma prueba ([`scripts/smoke_test_desktop.sh`](scripts/smoke_test_desktop.sh)). Cada push a `main` con una versión nueva en [`VERSION`](VERSION) publica la Release `v<VERSION>` con los APK (también vale empujar un tag `v*`).
+Todo se compila en GitHub Actions ([`.github/workflows/build.yml`](.github/workflows/build.yml)): cada push genera los APK como artefacto y los prueba en un emulador Android (instala, arranca, comprueba `/v1/models` y el panel). Las versiones de Windows y Linux se compilan cada una en su sistema (Windows x64, Linux x64 y Linux ARM64), porque los módulos nativos (`better-sqlite3`, `sharp`) y Node.js se toman de esa máquina, y pasan la misma prueba ([`scripts/smoke_test_desktop.sh`](scripts/smoke_test_desktop.sh)). Después se empaquetan como MSI (WiX 5), AppImage y `.run` (makeself) con [`scripts/build_installers.sh`](scripts/build_installers.sh), y cada instalador se instala, se arranca y se desinstala en el propio runner ([`scripts/smoke_test_installers.sh`](scripts/smoke_test_installers.sh)). Cada push a `main` con una versión nueva en [`VERSION`](VERSION) publica la Release `v<VERSION>` con los APK (también vale empujar un tag `v*`).
 
 En local (Linux con Android SDK, Node 22 y Python 3.12):
 
@@ -46,6 +56,8 @@ done
 
 # Versión portable para el sistema en el que lo ejecutas (Linux o Git Bash en Windows):
 scripts/build_desktop_bundle.sh linux-x64          # o windows-x64, linux-arm64
+# Instaladores a partir de esa versión portable (wix en Windows, makeself en Linux):
+scripts/build_installers.sh linux-x64
 ```
 
 Para actualizar FreeLLMAPI, cambia el tag en `UPSTREAM_REF`, sube `VERSION` (por ejemplo `0.16.60-android.1`) y fusiona en `main`.

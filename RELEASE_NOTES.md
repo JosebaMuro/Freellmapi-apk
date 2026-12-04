@@ -13,6 +13,11 @@ FreeLLMAPI ejecutándose como API local en Android (sin Termux ni root), Windows
 
 Recomendado: pulsa **Batería** y desactiva la optimización para que Android no detenga el servidor con la pantalla apagada.
 
+**Windows y Linux con instalador**
+- `FreeLLMAPI-…-windows.N-x64.msi`: instala y abre **Inicio → FreeLLMAPI**. Se desinstala desde Configuración → Aplicaciones.
+- `FreeLLMAPI-…-linux.N-x64.AppImage` / `…-arm64.AppImage`: `chmod +x` y ejecútalo; no instala nada.
+- `FreeLLMAPI-…-linux.N-x64.run` / `…-arm64.run`: `sh FreeLLMAPI-….run` instala el comando `freellmapi` y un acceso en el menú (con `sudo`, para todos los usuarios).
+
 **Windows y Linux (portable, sin instalador)**
 - `FreeLLMAPI-…-windows.N-x64.zip`: descomprime y abre `FreeLLMAPI.cmd`. Deja la ventana abierta mientras lo uses.
 - `FreeLLMAPI-…-linux.N-x64.tar.gz` / `…-linux.N-arm64.tar.gz` (Raspberry Pi 64 bits): descomprime y ejecuta `./freellmapi`.
