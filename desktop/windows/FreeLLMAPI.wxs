@@ -34,7 +34,9 @@
                       WorkingDirectory="INSTALLFOLDER"
                       Icon="AppIcon" />
           </File>
-          <File Id="IconFile" Source="$(IconFile)" Name="freellmapi.ico" />
+        </Component>
+        <Component Id="IconComponent">
+          <File Id="IconFile" Source="$(IconFile)" Name="freellmapi.ico" KeyPath="yes" />
         </Component>
       </Directory>
     </StandardDirectory>
@@ -45,6 +47,7 @@
         <Exclude Files="$(SourceDir)\FreeLLMAPI.cmd" />
       </Files>
       <ComponentRef Id="Launcher" />
+      <ComponentRef Id="IconComponent" />
     </Feature>
   </Package>
 </Wix>
