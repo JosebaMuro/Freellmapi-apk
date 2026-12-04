@@ -125,8 +125,10 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: bash scripts/smoke_test.sh dist/*x86_64.apk
 
-  # Portable Windows and Linux builds: Node.js + server + dashboard + launcher,
-  # built and tested natively on each OS/CPU (the native modules come from it).
+  # Portable Windows and Linux builds (Node.js + server + dashboard + launcher)
+  # and their installers: MSI on Windows, AppImage and self-extracting .run on
+  # Linux. Built and tested natively on each OS/CPU (the native modules come
+  # from it).
   desktop:
     needs: version
     name: desktop (${{ matrix.name }})
@@ -157,6 +159,21 @@ jobs:
 
       - name: Smoke test
         run: scripts/smoke_test_desktop.sh dist/FreeLLMAPI-*
+
+      - name: Installer tools
+        run: |
+          if [[ "${{ matrix.name }}" == windows-* ]]; then
+            dotnet tool install --global wix --version 5.0.2
+            echo "$USERPROFILE\\.dotnet\\tools" >> "$GITHUB_PATH"
+          else
+            sudo apt-get update -qq && sudo apt-get install -y -qq makeself
+          fi
+
+      - name: Build installers (MSI / AppImage + .run)
+        run: scripts/build_installers.sh "${{ matrix.name }}" "${{ needs.version.outputs.name }}"
+
+      - name: Test installers
+        run: scripts/smoke_test_installers.sh "${{ matrix.name }}"
 
       - uses: actions/upload-artifact@v4
         with:

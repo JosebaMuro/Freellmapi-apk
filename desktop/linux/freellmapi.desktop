@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=FreeLLMAPI
+GenericName=Local LLM API server
+GenericName[es]=Servidor API LLM local
+Comment=OpenAI-compatible API on http://127.0.0.1:3001/v1
+Comment[es]=API compatible con OpenAI en http://127.0.0.1:3001/v1
+Exec=freellmapi
+Icon=freellmapi
+Terminal=true
+Categories=Development;Network;

@@ -24,4 +24,7 @@ Ajustes en ese .env (o como variables de entorno)
   HOST=0.0.0.0       abre la API a la red local (solo en redes de confianza)
   FREELLMAPI_DATA_DIR (variable de entorno) cambia la carpeta de datos.
 
+Tambien hay instaladores en la misma Release: .msi (Windows), .AppImage y
+.run (Linux). Usan esta misma carpeta de datos.
+
 Licencias: FreeLLMAPI es MIT (c) Tashfeen Ahmed (LICENSE). Node.js en node/LICENSE.

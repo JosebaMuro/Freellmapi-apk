@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Windows installer (WiX Toolset 5). Built by scripts/build_installers.sh:
+    wix build -arch x64 -d SourceDir=<portable folder> -d MsiVersion=0.16.5502 ...
+  Installs the portable bundle into Program Files with a Start menu shortcut.
+  User data stays in %LOCALAPPDATA%\FreeLLMAPI and survives upgrades and
+  uninstalls.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="FreeLLMAPI"
+           Manufacturer="FreeLLMAPI (Freellmapi-apk)"
+           Version="$(MsiVersion)"
+           UpgradeCode="72b087ed-1218-4050-a497-9ffd17bea4f0"
+           Scope="perMachine"
+           Compressed="yes">
+    <SummaryInformation Description="FreeLLMAPI $(DisplayVersion) - API local compatible con OpenAI" />
+
+    <MajorUpgrade DowngradeErrorMessage="Ya hay instalada una versión más nueva de FreeLLMAPI." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="AppIcon" SourceFile="$(IconFile)" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/JosebaMuro/Freellmapi-apk" />
+    <Property Id="ARPCOMMENTS" Value="FreeLLMAPI $(DisplayVersion). Datos en %LOCALAPPDATA%\FreeLLMAPI." />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="FreeLLMAPI">
+        <Component Id="Launcher">
+          <File Id="LauncherCmd" Source="$(SourceDir)\FreeLLMAPI.cmd" KeyPath="yes">
+            <Shortcut Id="StartMenuShortcut"
+                      Directory="ProgramMenuFolder"
+                      Name="FreeLLMAPI"
+                      Description="Arranca el servidor API local de FreeLLMAPI"
+                      WorkingDirectory="INSTALLFOLDER"
+                      Icon="AppIcon" />
+          </File>
+        </Component>
+        <Component Id="IconComponent">
+          <File Id="IconFile" Source="$(IconFile)" Name="freellmapi.ico" KeyPath="yes" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <Feature Id="Main" Title="FreeLLMAPI" Level="1">
+      <Files Directory="INSTALLFOLDER" Include="$(SourceDir)\**">
+        <Exclude Files="$(SourceDir)\FreeLLMAPI.cmd" />
+      </Files>
+      <ComponentRef Id="Launcher" />
+      <ComponentRef Id="IconComponent" />
+    </Feature>
+  </Package>
+</Wix>
