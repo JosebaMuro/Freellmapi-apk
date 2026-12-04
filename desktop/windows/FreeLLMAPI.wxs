@@ -25,10 +25,6 @@
 
     <StandardDirectory Id="ProgramFiles64Folder">
       <Directory Id="INSTALLFOLDER" Name="FreeLLMAPI">
-        <Files Include="$(SourceDir)\**">
-          <Exclude Files="$(SourceDir)\FreeLLMAPI.cmd" />
-        </Files>
-
         <Component Id="Launcher">
           <File Id="LauncherCmd" Source="$(SourceDir)\FreeLLMAPI.cmd" KeyPath="yes">
             <Shortcut Id="StartMenuShortcut"
@@ -45,7 +41,9 @@
     <StandardDirectory Id="ProgramMenuFolder" />
 
     <Feature Id="Main" Title="FreeLLMAPI" Level="1">
-      <ComponentGroupRef Id="Files" />
+      <Files Directory="INSTALLFOLDER" Include="$(SourceDir)\**">
+        <Exclude Files="$(SourceDir)\FreeLLMAPI.cmd" />
+      </Files>
       <ComponentRef Id="Launcher" />
     </Feature>
   </Package>
